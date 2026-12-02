@@ -326,7 +326,7 @@ inline OdfData computeOdf(const std::vector<float>& y, double sr) {
     for (int i = 0; i < N; ++i) win[(size_t)i] = (float)(0.5 - 0.5 * std::cos(2.0 * kPi * i / N));
     RealFFT fft(N);
     std::vector<float> buf((size_t)N), mag((size_t)nb);
-    std::vector<float> ring((size_t)(3 * B), 0.f);  // last three frames of log band energies
+    std::vector<float> ring((size_t)3 * (size_t)B, 0.f);  // last three frames of log band energies
     std::vector<float> bs((size_t)B);
     const int lag = 2;  // compare with the frame 11.6 ms earlier
 
