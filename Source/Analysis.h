@@ -450,8 +450,8 @@ inline double refineOnset(const std::vector<float>& y, double sr, double lo, dou
     int j = b.k;
     for (int q = b.k - W + 1; q <= b.k; ++q) if (e[(size_t)q] >= thr) { j = q; break; }
     // Sample-accurate position inside block j.
-    const long b0 = s0 + (long)j * blk;
-    for (long i = b0; i < b0 + blk && i < n; ++i) {
+    const long long b0 = s0 + (long long)j * blk;
+    for (long long i = b0; i < b0 + blk && i < n; ++i) {
         const float v = useD ? std::fabs(y[(size_t)i] - y[(size_t)(i - 1)]) : std::fabs(y[(size_t)i]);
         if (v >= thr) return (double)i / sr;
     }
