@@ -385,8 +385,8 @@ inline double refineOnset(const std::vector<float>& y, double sr, double lo, dou
     const int n = (int)y.size();
     const int blk = std::max(1, (int)std::lround(sr * 0.0005));  // 0.5 ms blocks
     const int W = 40;                                             // 20 ms trailing peak window (> one 50 Hz cycle)
-    long s0 = (long)std::floor(lo * sr) - 2L * W * blk;
-    long s1 = (long)std::ceil(hi * sr) + blk;
+    long long s0 = (long long)std::floor(lo * sr) - 2LL * W * blk;
+    long long s1 = (long long)std::ceil(hi * sr) + blk;
     if (s0 < 1) s0 = 1;
     if (s1 > n) s1 = n;
     const int nbk = (int)((s1 - s0) / blk);
@@ -394,8 +394,8 @@ inline double refineOnset(const std::vector<float>& y, double sr, double lo, dou
     std::vector<float> bA((size_t)nbk), bD((size_t)nbk);
     for (int k = 0; k < nbk; ++k) {
         float ma = 0, md = 0;
-        const long b0 = s0 + (long)k * blk;
-        for (long i = b0; i < b0 + blk; ++i) {
+        const long long b0 = s0 + (long long)k * blk;
+        for (long long i = b0; i < b0 + blk; ++i) {
             ma = std::max(ma, std::fabs(y[(size_t)i]));
             md = std::max(md, std::fabs(y[(size_t)i] - y[(size_t)(i - 1)]));
         }
