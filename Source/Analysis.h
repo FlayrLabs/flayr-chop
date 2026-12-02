@@ -149,7 +149,7 @@ private:
             const int step = m_ / len;
             for (int i = 0; i < m_; i += len) {
                 for (int k = 0; k < h; ++k) {
-                    const float wr = twr_[(size_t)(k * step)], wi = twi_[(size_t)(k * step)];
+                    const float wr = twr_[(size_t)k * (size_t)step], wi = twi_[(size_t)k * (size_t)step];
                     const int a = i + k, b = a + h;
                     const float tr = re[b] * wr - im[b] * wi;
                     const float ti = re[b] * wi + im[b] * wr;
@@ -385,7 +385,7 @@ inline double refineOnset(const std::vector<float>& y, double sr, double lo, dou
     const int n = (int)y.size();
     const int blk = std::max(1, (int)std::lround(sr * 0.0005));  // 0.5 ms blocks
     const int W = 40;                                             // 20 ms trailing peak window (> one 50 Hz cycle)
-    long s0 = (long)std::floor(lo * sr) - (long)(2 * W * blk);
+    long s0 = (long)std::floor(lo * sr) - 2L * W * blk;
     long s1 = (long)std::ceil(hi * sr) + blk;
     if (s0 < 1) s0 = 1;
     if (s1 > n) s1 = n;
