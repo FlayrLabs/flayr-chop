@@ -347,11 +347,11 @@ inline OdfData computeOdf(const std::vector<float>& y, double sr) {
             const int b = band[(size_t)k];
             if (b >= 0) bs[(size_t)b] += mag[(size_t)k];
         }
-        float* cur = ring.data() + (size_t)((t % 3) * B);
+        float* cur = ring.data() + (size_t)(t % 3) * (size_t)B;
         for (int b = 0; b < B; ++b) cur[b] = std::log10(1.f + bs[(size_t)b]);
         float acc[3] = {0, 0, 0};
         if (t >= lag) {
-            const float* prev = ring.data() + (size_t)(((t - lag) % 3) * B);
+            const float* prev = ring.data() + (size_t)((t - lag) % 3) * (size_t)B;
             for (int b = 0; b < B; ++b) {
                 float pm = prev[b];
                 if (b > 0) pm = std::max(pm, prev[b - 1]);
