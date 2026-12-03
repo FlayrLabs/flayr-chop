@@ -221,20 +221,30 @@ int main()
         a.prepareToPlay (48000.0, 512);
         CHECK (a.followMidiUI, "follow: should be on by default");
         juce::AudioBuffer<float> buf (2, 512);
-        auto play = [&] (std::initializer_list<std::pair<int, int>> notes) { // { note, velocity }
+        auto only = [&] (int pad) { return a.selectedPad == pad && a.getSelection() == std::vector<int> { pad }; };
+        // The processor's 30 Hz timer applies a hit, and on a slow CI machine it does not always
+        // fire inside a fixed 0.1 s pump (this failed about every other macOS run). Where a pad is
+        // expected, wait for it; where nothing may change, pump long enough for many ticks.
+        auto play = [&] (std::initializer_list<std::pair<int, int>> notes, int expect = -1) { // { note, velocity }
             juce::MidiBuffer midi;
             int at = 0;
             for (auto [note, vel] : notes)
                 midi.addEvent (vel > 0 ? juce::MidiMessage::noteOn (1, note, (juce::uint8) vel) : juce::MidiMessage::noteOff (1, note), at += 10);
             a.processBlock (buf, midi);
-            pump (0.1); // the processor's timer applies it
+            if (expect < 0)
+            {
+                pump (0.5);
+                return;
+            }
+            const auto t0 = juce::Time::getMillisecondCounterHiRes();
+            while (! only (expect) && juce::Time::getMillisecondCounterHiRes() - t0 < 10000)
+                pump (0.02);
         };
-        auto only = [&] (int pad) { return a.selectedPad == pad && a.getSelection() == std::vector<int> { pad }; };
 
-        play ({ { chop::kFirstPadNote + 3, 100 }, { chop::kFirstPadNote + 20, 90 } });
+        play ({ { chop::kFirstPadNote + 3, 100 }, { chop::kFirstPadNote + 20, 90 } }, 20);
         CHECK (only (20), "follow: last note-on should win, selected %d", a.selectedPad);
-        play ({ { chop::kFirstPadNote + 5, 100 } });
-        play ({ { chop::kFirstPadNote + 3, 100 } });
+        play ({ { chop::kFirstPadNote + 5, 100 } }, 5);
+        play ({ { chop::kFirstPadNote + 3, 100 } }, 3);
         CHECK (only (3), "follow: across blocks, selected %d", a.selectedPad);
         play ({ { chop::kFirstPadNote + 7, 0 }, { chop::kFirstPadNote - 1, 100 }, { chop::kFirstPadNote + chop::kNumPads, 100 } });
         CHECK (only (3), "follow: note-offs and notes outside the pads must not select, selected %d", a.selectedPad);
@@ -252,7 +262,7 @@ int main()
         play ({ { chop::kFirstPadNote + 9, 100 } });
         CHECK (only (1), "follow off: selection moved to %d", a.selectedPad);
         a.followMidiUI = true;
-        pump (0.1);
+        pump (0.5);
         CHECK (only (1), "follow: a stale hit was applied, selected %d", a.selectedPad);
 
         // Keys mode: notes are pitches of the selected pad, not pads.
