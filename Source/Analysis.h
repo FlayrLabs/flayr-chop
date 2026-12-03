@@ -199,7 +199,7 @@ inline std::vector<float> decimate(const float* x, int n, int factor, float gain
         h[(size_t)i] = (float)(s * w);
         sum += s * w;
     }
-    for (auto& v : h) v = (float)(v * gain / sum);
+    for (auto& v : h) v = (float)((double)v * gain / sum);
     const int outN = (n + factor - 1) / factor;
     out.resize((size_t)outN);
     for (int m = 0; m < outN; ++m) {
